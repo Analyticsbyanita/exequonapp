@@ -1,0 +1,26 @@
+'use client'
+
+import Sidebar from '@/components/dashboard/Sidebar'
+import TopNav from '@/components/dashboard/TopNav'
+import ChatAssistant from '@/components/ChatAssistant'
+
+export default function HelpPage() {
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
+      <Sidebar />
+      <div className="ml-[260px]">
+        <TopNav />
+        <main className="p-6">
+          <h1 className="text-3xl font-bold text-white mb-6">Help Center</h1>
+          <div className="bg-gradient-to-br from-slate-800/80 to-slate-900/80 rounded-xl p-6 border border-slate-700/50">
+            <p className="text-slate-400">Help center coming soon...</p>
+          </div>
+        </main>
+      </div>
+      <ChatAssistant />
+    </div>
+  )
+}
+
+
+

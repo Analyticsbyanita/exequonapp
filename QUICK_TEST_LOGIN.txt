@@ -1,0 +1,62 @@
+═══════════════════════════════════════════════════════════════
+  EXEQUON - QUICK TEST LOGIN CREDENTIALS
+═══════════════════════════════════════════════════════════════
+
+🔑 PASSWORD FOR ALL ACCOUNTS: Test1234!
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  RECOMMENDED TEST ACCOUNT (Has Sample Data)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Email:    solo@example.com
+Password: Test1234!
+Role:     Solo Entrepreneur
+Data:     ✅ 4 Tasks, 2 Communications, 3 KPIs
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  ALL TEST ACCOUNTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. CEO (Enterprise)
+   Email: ceo@testcorp.com
+   Password: Test1234!
+
+2. Department Head (Enterprise)
+   Email: depthead@testcorp.com
+   Password: Test1234!
+
+3. Employee (Enterprise)
+   Email: employee@testcorp.com
+   Password: Test1234!
+
+4. SMB Owner
+   Email: smb@example.com
+   Password: Test1234!
+
+5. Solo Entrepreneur ⭐ (Recommended)
+   Email: solo@example.com
+   Password: Test1234!
+
+6. Individual User (Company email, personal use)
+   Email: jane.doe@acmecorp.com
+   Password: Test1234!
+   Note: Works for company, but company hasn't signed up
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  SETUP INSTRUCTIONS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Make sure database is running
+2. Run migrations: npx prisma migrate dev
+3. Seed test data: npx tsx prisma/seed.ts
+4. Start app: npm run dev
+5. Login at: http://localhost:3000/auth/login
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+For detailed testing instructions, see:
+- TEST_CREDENTIALS.md
+- TESTING_GUIDE.md
+
+═══════════════════════════════════════════════════════════════
+

@@ -1,0 +1,198 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --exequon-black: #0D0D0D;
+  --exequon-charcoal: #1A1A1A;
+  --exequon-blue: #3AA6FF;
+  --exequon-blue-light: #49B0FF;
+  --exequon-silver: #C0C0C0;
+}
+
+* {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+html,
+body {
+  max-width: 100vw;
+  overflow-x: hidden;
+  background-color: var(--exequon-black);
+  color: white;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+    sans-serif;
+}
+
+body {
+  background: 
+    radial-gradient(circle at 20% 50%, rgba(58, 166, 255, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 80% 80%, rgba(73, 176, 255, 0.08) 0%, transparent 50%),
+    linear-gradient(180deg, #0D0D0D 0%, #1A1A1A 100%);
+  min-height: 100vh;
+}
+
+/* Dark Analytics Dashboard Styles */
+.dashboard-dark {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%);
+}
+
+/* Sci-fi UI Elements */
+.sci-fi-border {
+  border: 1px solid rgba(58, 166, 255, 0.3);
+  box-shadow: 
+    0 0 10px rgba(58, 166, 255, 0.2),
+    inset 0 0 10px rgba(58, 166, 255, 0.1);
+}
+
+.sci-fi-glow {
+  box-shadow: 0 0 20px rgba(58, 166, 255, 0.5);
+}
+
+.sci-fi-glow-lg {
+  box-shadow: 0 0 40px rgba(58, 166, 255, 0.6);
+}
+
+.glow-text {
+  text-shadow: 0 0 10px rgba(58, 166, 255, 0.8);
+}
+
+/* Network pattern background */
+.network-pattern {
+  background-image: 
+    linear-gradient(rgba(58, 166, 255, 0.1) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(58, 166, 255, 0.1) 1px, transparent 1px);
+  background-size: 50px 50px;
+}
+
+/* Metallic texture */
+.metallic {
+  background: linear-gradient(
+    135deg,
+    rgba(192, 192, 192, 0.1) 0%,
+    rgba(192, 192, 192, 0.05) 50%,
+    rgba(192, 192, 192, 0.1) 100%
+  );
+  backdrop-filter: blur(10px);
+}
+
+/* Connection lines animation */
+@keyframes connectionPulse {
+  0%, 100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 0.8;
+  }
+}
+
+.connection-line {
+  stroke: var(--exequon-blue);
+  stroke-width: 2;
+  animation: connectionPulse 2s ease-in-out infinite;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--exequon-charcoal);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--exequon-blue);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--exequon-blue-light);
+}
+
+/* Loading animation */
+@keyframes particleDissolve {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0) translate(20px, -20px);
+  }
+}
+
+.particle {
+  animation: particleDissolve 2s ease-out infinite;
+}
+
+/* Button styles */
+.btn-primary {
+  background: linear-gradient(135deg, var(--exequon-blue) 0%, var(--exequon-blue-light) 100%);
+  border: 1px solid rgba(58, 166, 255, 0.5);
+  box-shadow: 0 0 20px rgba(58, 166, 255, 0.4);
+  transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+  box-shadow: 0 0 30px rgba(58, 166, 255, 0.6);
+  transform: translateY(-2px);
+}
+
+.btn-secondary {
+  background: rgba(58, 166, 255, 0.1);
+  border: 1px solid rgba(58, 166, 255, 0.3);
+  transition: all 0.3s ease;
+}
+
+.btn-secondary:hover {
+  background: rgba(58, 166, 255, 0.2);
+  box-shadow: 0 0 15px rgba(58, 166, 255, 0.3);
+}
+
+/* Card styles */
+.card {
+  background: rgba(26, 26, 26, 0.8);
+  border: 1px solid rgba(58, 166, 255, 0.2);
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+}
+
+.card:hover {
+  border-color: rgba(58, 166, 255, 0.4);
+  box-shadow: 0 0 20px rgba(58, 166, 255, 0.2);
+}
+
+/* Input styles */
+.input {
+  background: rgba(13, 13, 13, 0.8);
+  border: 1px solid rgba(58, 166, 255, 0.3);
+  color: white;
+  transition: all 0.3s ease;
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--exequon-blue);
+  box-shadow: 0 0 15px rgba(58, 166, 255, 0.3);
+}
+
+/* Link styles */
+.link {
+  color: var(--exequon-blue);
+  transition: all 0.3s ease;
+}
+
+.link:hover {
+  color: var(--exequon-blue-light);
+  text-shadow: 0 0 10px rgba(58, 166, 255, 0.8);
+}
+
+
+
+
+

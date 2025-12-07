@@ -1,0 +1,250 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  CEO
+  DEPARTMENT_HEAD
+  EMPLOYEE
+  SMB_OWNER
+  SOLO_ENTREPRENEUR
+  CREATOR
+}
+
+enum UserType {
+  ENTERPRISE
+  SMB
+  SOLO
+}
+
+enum TaskStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  OVERDUE
+  CANCELLED
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum CommunicationType {
+  EMAIL
+  MEETING
+  CALL
+  DOCUMENT
+  CALENDAR
+}
+
+enum IntegrationType {
+  EMAIL
+  CALENDAR
+  SHOPIFY
+  ETSY
+  DROPSHIPPING
+  WEBSITE
+  SOCIAL_MEDIA
+  CRM
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  name          String?
+  passwordHash  String?
+  role          UserRole
+  userType      UserType
+  avatar        String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  // Trial and subscription
+  trialStartDate DateTime?
+  trialEndDate   DateTime?
+  isTrialActive  Boolean   @default(true)
+  subscriptionId String?
+  subscriptionStatus String? // active, cancelled, expired
+  
+  // Organization relationships
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+  departmentId   String?
+  department     Department? @relation(fields: [departmentId], references: [id])
+  
+  // Relationships
+  tasks          Task[]
+  communications Communication[]
+  integrations   Integration[]
+  metrics        Metric[]
+  presentations  Presentation[]
+  workflows      Workflow[]
+  kpis           KPI[]
+}
+
+model Organization {
+  id          String   @id @default(cuid())
+  name        String
+  domain      String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  users       User[]
+  departments Department[]
+  metrics     Metric[]
+  workflows   Workflow[]
+}
+
+model Department {
+  id          String   @id @default(cuid())
+  name        String
+  organizationId String
+  organization Organization @relation(fields: [organizationId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  users       User[]
+  tasks       Task[]
+  metrics     Metric[]
+}
+
+model Task {
+  id          String      @id @default(cuid())
+  title       String
+  description String?
+  status      TaskStatus  @default(PENDING)
+  priority    TaskPriority @default(MEDIUM)
+  dueDate     DateTime?
+  completedAt DateTime?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  
+  userId      String
+  user        User        @relation(fields: [userId], references: [id])
+  departmentId String?
+  department  Department? @relation(fields: [departmentId], references: [id])
+  
+  communicationId String?
+  communication   Communication? @relation(fields: [communicationId], references: [id])
+  workflowId      String?
+  workflow        Workflow? @relation(fields: [workflowId], references: [id])
+  
+  tags        String[]
+  metadata    Json?
+}
+
+model Communication {
+  id          String            @id @default(cuid())
+  type        CommunicationType
+  subject     String?
+  content     String
+  summary     String?
+  source      String? // email address, meeting link, etc.
+  metadata    Json?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  
+  userId      String
+  user        User              @relation(fields: [userId], references: [id])
+  
+  tasks       Task[]
+  transcript  String? // for meetings/calls
+  recordingUrl String? // for meetings/calls
+}
+
+model Integration {
+  id          String          @id @default(cuid())
+  type        IntegrationType
+  name        String
+  config      Json // API keys, tokens, settings
+  isActive    Boolean         @default(true)
+  lastSync    DateTime?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  
+  userId      String
+  user        User            @relation(fields: [userId], references: [id])
+}
+
+model Metric {
+  id          String   @id @default(cuid())
+  name        String
+  value       Float
+  target      Float?
+  unit        String?
+  period      String? // daily, weekly, monthly
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id])
+  organizationId String?
+  organization Organization? @relation(fields: [organizationId], references: [id])
+  departmentId String?
+  department  Department? @relation(fields: [departmentId], references: [id])
+}
+
+model KPI {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  target      Float
+  current     Float    @default(0)
+  unit        String?
+  period      String
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+}
+
+model Workflow {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  steps       Json     // Array of workflow steps
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id])
+  organizationId String?
+  organization Organization? @relation(fields: [organizationId], references: [id])
+  
+  tasks       Task[]
+}
+
+model Presentation {
+  id          String   @id @default(cuid())
+  title       String
+  content     Json     // Slides, structure
+  videoUrl    String?
+  isVideo     Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+}
+
+
+
+
+
+
+
