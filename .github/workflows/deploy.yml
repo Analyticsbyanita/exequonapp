@@ -10,31 +10,57 @@ jobs:
     runs-on: ubuntu-latest
     name: Build Web App
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
       
       - name: Setup Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
           node-version: '18'
           cache: 'npm'
       
       - name: Install dependencies
-        run: npm install --legacy-peer-deps
+        run: npm ci --legacy-peer-deps
       
       - name: Generate Prisma Client
         run: npx prisma generate
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
       
+      # Note: Configure these secrets in GitHub repository settings:
+      # Settings > Secrets and variables > Actions > New repository secret
+      # Required secrets: DATABASE_URL, NEXTAUTH_SECRET
+      # Optional secrets: OPENAI_API_KEY, GOOGLE_GENERATIVE_AI_API_KEY, STRIPE_SECRET_KEY, 
+      #                  GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, MICROSOFT_CLIENT_ID, 
+      #                  MICROSOFT_CLIENT_SECRET, NEXT_PUBLIC_APP_URL
       - name: Build Next.js
         run: npm run build
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           NEXTAUTH_SECRET: ${{ secrets.NEXTAUTH_SECRET }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GOOGLE_GENERATIVE_AI_API_KEY: ${{ secrets.GOOGLE_GENERATIVE_AI_API_KEY }}
+          STRIPE_SECRET_KEY: ${{ secrets.STRIPE_SECRET_KEY }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          MICROSOFT_CLIENT_ID: ${{ secrets.MICROSOFT_CLIENT_ID }}
+          MICROSOFT_CLIENT_SECRET: ${{ secrets.MICROSOFT_CLIENT_SECRET }}
+          NEXT_PUBLIC_APP_URL: ${{ secrets.NEXT_PUBLIC_APP_URL }}
+          NODE_ENV: production
+      
+      - name: Verify build output
+        run: |
+          if [ ! -d ".next" ]; then
+            echo "❌ Error: Build output directory not found"
+            exit 1
+          fi
+          echo "✅ Build output verified"
       
       - name: Upload build artifacts
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: web-build
           path: .next
+          retention-days: 7
 
   build-desktop:
     runs-on: ${{ matrix.os }}
@@ -43,43 +69,100 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
       
       - name: Setup Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
           node-version: '18'
           cache: 'npm'
       
       - name: Install dependencies
-        run: npm install --legacy-peer-deps
+        run: npm ci --legacy-peer-deps
       
       - name: Generate Prisma Client
         run: npx prisma generate
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
       
       - name: Build Next.js
         run: npm run build
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          NEXTAUTH_SECRET: ${{ secrets.NEXTAUTH_SECRET }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GOOGLE_GENERATIVE_AI_API_KEY: ${{ secrets.GOOGLE_GENERATIVE_AI_API_KEY }}
+          NODE_ENV: production
       
       - name: Build Electron App
         run: npm run electron:build
-        if: matrix.os != 'ubuntu-latest' || matrix.os == 'ubuntu-latest'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          NEXTAUTH_SECRET: ${{ secrets.NEXTAUTH_SECRET }}
+          NODE_ENV: production
+      
+      - name: Verify Electron build
+        run: |
+          if [ ! -d "electron-dist" ]; then
+            echo "❌ Error: Electron build output not found"
+            exit 1
+          fi
+          echo "✅ Electron build verified"
       
       - name: Upload artifacts
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: desktop-${{ matrix.os }}
           path: electron-dist
+          retention-days: 30
 
   deploy-vercel:
     runs-on: ubuntu-latest
     needs: build-web
     if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+      
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
+      
+      - name: Generate Prisma Client
+        run: npx prisma generate
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: web-build
+          path: .next
+      
+      - name: Verify build artifacts
+        run: |
+          if [ ! -d ".next" ]; then
+            echo "❌ Error: Build artifacts not found"
+            exit 1
+          fi
+          if [ ! -f ".next/BUILD_ID" ]; then
+            echo "⚠️  Warning: BUILD_ID not found, but continuing..."
+          fi
+          echo "✅ Build artifacts verified"
       
       # Note: Configure these secrets in GitHub repository settings:
       # Settings > Secrets and variables > Actions > New repository secret
       # Required secrets: VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID
+      # 
+      # IMPORTANT: Before first deployment, create the Vercel project:
+      # 1. Go to https://vercel.com/new
+      # 2. Import your GitHub repository
+      # 3. Configure project settings
+      # 4. Get VERCEL_ORG_ID and VERCEL_PROJECT_ID from project settings
       - name: Deploy to Vercel
         uses: amondnet/vercel-action@v25
         with:
